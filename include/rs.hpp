@@ -193,7 +193,7 @@ public:
         if(!has_errors) goto return_corrected_msg;
 
         CalcForneySyndromes(synd, epos, src_len);
-        FindErrorLocator(forney, NULL, epos->length);
+        if (!FindErrorLocator(forney, NULL, epos->length)) return 1;
 
         // Reversing syndrome
         // TODO optimize through special Poly flag
@@ -207,7 +207,7 @@ public:
         if(!ok) return 1;
 
         // Error happened while finding errors (so helpful :D)
-        if(err->length == 0) return 1;
+        if(err->length == 0 && epos->length == 0) return 1;
 
         /* Adding found errors with known */
         for(uint8_t i = 0; i < err->length; i++) {
@@ -471,7 +471,7 @@ private:
         while(err_loc->length && err_loc->at(shift) == 0) shift++;
 
         uint32_t errs = err_loc->length - shift - 1;
-        if(((errs - erase_count) * 2 + erase_count) > ecc_length){
+        if(((errs * 2) + erase_count) > ecc_length){
             return false; /* Error count is greater than we can fix! */
         }
 
